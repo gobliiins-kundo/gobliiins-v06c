@@ -136,6 +136,8 @@ EMSCRIPTEN_KEEPALIVE int v_sp() { return i8080cpu::i8080_regs_sp(); }
 EMSCRIPTEN_KEEPALIVE int v_iff() { return i8080cpu::i8080_iff() ? 1 : 0; }
 EMSCRIPTEN_KEEPALIVE int v_peek(int addr) { return memory.read(addr & 0xffff, false); }
 EMSCRIPTEN_KEEPALIVE void v_poke(int addr, int v) { memory.write(addr & 0xffff, v & 0xff, false); }
+// последние записи в порты окон квазидисков (10h, 11h<<8): бит 6 -- окно над 8000-9FFF
+EMSCRIPTEN_KEEPALIVE int v_ctl() { return memory.get_last_control() | memory.get_last_control2() << 8; }
 EMSCRIPTEN_KEEPALIVE int v_frame_no() { return board.get_frame_no(); }
 EMSCRIPTEN_KEEPALIVE int v_ruslat() { return ruslat ? 1 : 0; }
 

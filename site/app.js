@@ -64,7 +64,9 @@ function detect() {
   if (!iff) { diFrames++; pcLo = Math.min(pcLo, pc); pcHi = Math.max(pcHi, pc); } else { diFrames = 0; pcLo = 0xffff; pcHi = 0; }
   if (diFrames === 250 && pcHi - pcLo < 64) hit('hang-di', { pc: pcLo.toString(16) + '-' + pcHi.toString(16) });
   // исполнение в видеопамяти первого плана (8000h-9FFFh): там кода не бывает
-  if (pc >= 0x8000 && pc < 0xa000) { if (++vidPc === 3) hit('pc-in-video', { pc: pc.toString(16), sp: M._v_sp().toString(16) }); } else vidPc = 0;
+  // окно квазидиска над 8000h-9FFFh (бит 6 порта 10h или 11h): там законно идёт код страниц E0 (сцены, звук)
+  const ctl = M._v_ctl ? M._v_ctl() : 0;
+  if (pc >= 0x8000 && pc < 0xa000 && !(ctl & 0x4040)) { if (++vidPc === 3) hit('pc-in-video', { pc: pc.toString(16), sp: M._v_sp().toString(16) }); } else vidPc = 0;
 }
 function hit(name, data) {
   tel('detector', { name, ...data });
